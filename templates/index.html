@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MaskSense – (Smart detection of masks)</title>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='mask.jpg') }}">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(135deg, #7298e8ff, #9333ea);
+      color: white;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .welcome-box {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 40px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      animation: fadeIn 1s ease-in-out;
+    }
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+    p {
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      background: #facc15;
+      color: black;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #eab308;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="welcome-box">
+    <h1>😷 Welcome to MaskSense – (Smart detection of masks)</h1>
+    <p>This app will detect whether you are wearing a mask or not.</p>
+    <button onclick="enterApp()">Start Detection</button>
+  </div>
+
+  <script>
+    function enterApp() {
+      window.location.href = "/detect"; // redirect to main app
+    }
+  </script>
+</body>
+</html>

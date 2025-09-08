@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MaskSense – Smart Detection of Masks</title>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='mask.jpg') }}">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    video, canvas {
+      border: 3px solid #2c3e50;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+    #results {
+      margin-top: 15px;
+      padding: 10px;
+      width: 90%;
+      max-width: 500px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0px 3px 8px rgba(0,0,0,0.1);
+    }
+    .result-item {
+      padding: 8px;
+      border-bottom: 1px solid #ddd;
+    }
+    .result-item:last-child {
+      border-bottom: none;
+    }
+    .masked {
+      color: green;
+      font-weight: bold;
+    }
+    .unmasked {
+      color: red;
+      font-weight: bold;
+    }
+    .button-container {
+      display: flex;
+      justify-content: space-between;
+      width: 500px;
+      margin-top: 10px;
+    }
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    #goBack {
+      display: none; /* hidden until after prediction */
+      background: #e74c3c;
+    }
+    #goBack:hover {
+      background: #c0392b;
+    }
+  </style>
+</head>
+<body>
+  <h1>😷 Mask Detection</h1>
+  
+  <video id="video" width="500" height="400" autoplay></video>
+  <canvas id="canvas" width="500" height="400" style="display:none;"></canvas>
+
+  <div class="button-container">
+    <button id="goBack" onclick="window.location.href='/'">⬅ Go Back</button>
+    <button id="capture">Check Mask</button>
+  </div>
+
+  <div id="results"></div>
+
+  <script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const captureBtn = document.getElementById("capture");
+    const goBackBtn = document.getElementById("goBack");
+    const resultsDiv = document.getElementById("results");
+
+    // Access webcam
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream;
+      })
+      .catch(err => console.error("Error accessing webcam: ", err));
+
+    // Capture and send to Flask
+    captureBtn.addEventListener("click", () => {
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const dataUrl = canvas.toDataURL("image/jpeg");
+
+      fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ frame: dataUrl })
+      })
+      .then(res => res.json())
+      .then(data => {
+        resultsDiv.innerHTML = "";
+
+        if (data.error) {
+          resultsDiv.innerHTML = `<p style="color:red;">Error: ${data.error}</p>`;
+          return;
+        }
+
+        if (data.results.length === 0) {
+          resultsDiv.innerHTML = "<p>No face detected!</p>";
+        } else {
+          data.results.forEach((item, idx) => {
+            const labelClass = item.label === "Masked" ? "masked" : "unmasked";
+            resultsDiv.innerHTML += `
+              <div class="result-item">
+                Face ${idx+1}: <span class="${labelClass}">${item.label}</span> 
+                (Confidence: ${(item.confidence * 100).toFixed(2)}%)
+              </div>
+            `;
+          });
+        }
+
+        // Show Go Back button after detection
+        goBackBtn.style.display = "inline-block";
+      })
+      .catch(err => {
+        console.error(err);
+        resultsDiv.innerHTML = `<p style="color:red;">Request failed.</p>`;
+      });
+    });
+  </script>
+</body>
+</html>
